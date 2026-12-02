@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pneumonia Classification (Customized CNN)</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫁</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23111'/><text x='50' y='68' font-size='52' font-family='Arial' font-weight='bold' fill='%23fff' text-anchor='middle'>X</text></svg>">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
 </head>
@@ -13,7 +13,7 @@
     <div class="top-inner">
       <div>
         <h1>Pneumonia Classification from Chest X-rays</h1>
-        <p class="subtitle">Customized CNN trained from scratch &middot; Deep Learning L4 lab</p>
+        <p class="subtitle">Deep Learning L4 lab assignment</p>
       </div>
       <span id="status" class="status loading">Loading model...</span>
     </div>
@@ -21,17 +21,16 @@
 
   <main>
     <p class="intro">
-      A customized CNN (3 convolution blocks, trained from scratch on a limited subset of 300 images from the Kaggle
-      Chest X-ray Pneumonia dataset) classifies a chest X-ray as <b>Normal</b> or <b>Pneumonia</b>.
-      Upload a JPG, JPEG or PNG image (or pick one of the test samples below) and click <b>Classify Image</b>.
-      The model runs in your browser with TensorFlow.js, so the image is not sent anywhere.
+      My own CNN, trained from scratch on 300 chest X-rays, predicts if an X-ray is <b>Normal</b> or shows
+      <b>Pneumonia</b>. Upload an image or click one of the test images below. The model runs in your browser,
+      so the image is not uploaded anywhere.
     </p>
 
     <div class="grid">
       <section class="card">
-        <h2>1. Image</h2>
+        <h2>Image</h2>
         <label id="drop" class="preview" for="file">
-          <span id="drop-text">Click to choose an image<br><small>or drag and drop it here (JPG, JPEG, PNG)</small></span>
+          <span>Click to choose an image<br><small>or drag it here (JPG, JPEG, PNG)</small></span>
         </label>
         <input type="file" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
         <p id="filename" class="filename"></p>
@@ -42,7 +41,7 @@
       </section>
 
       <section class="card result">
-        <h2>2. Result</h2>
+        <h2>Result</h2>
         <div id="prediction" class="prediction empty">Prediction: -</div>
         <p id="confidence" class="confidence"></p>
         <div class="bar-row"><span>Normal</span><div class="bar"><div id="bar-normal"></div></div><span id="p-normal">-</span></div>
@@ -56,13 +55,13 @@
     <section class="card samples">
       <div class="samples-head">
         <div>
-          <h2>Test samples</h2>
-          <p class="info">All 46 chest X-rays of my test set (never used for training). Click one to analyse it, or
-            run the model on all of them.</p>
+          <h2>Test images</h2>
+          <p class="info">The 46 images of my test set, not used in training. Click one to classify it.</p>
         </div>
-        <button id="run-all" class="secondary" disabled>Analyse all 46</button>
+        <button id="run-all" class="secondary" disabled>Run on all 46</button>
       </div>
       <div id="summary" class="summary" hidden></div>
+      <p class="legend">&#10003; correct, &#10007; wrong</p>
       <h3>Normal</h3>
       <div id="gallery-normal" class="gallery"></div>
       <h3>Pneumonia</h3>
@@ -73,14 +72,14 @@
       <h2>About the model</h2>
       <div class="about-grid">
         <div>
-          <p><b>Architecture:</b> input 128&times;128&times;1 &rarr; Conv 32 &rarr; MaxPool &rarr; Conv 64 &rarr; MaxPool &rarr;
-            Conv 128 &rarr; MaxPool &rarr; Flatten &rarr; Dropout 0.5 &rarr; Dense 128 &rarr; Dense 1 (sigmoid), 3.3 M parameters.</p>
-          <p><b>Training:</b> Adam (lr 0.001), binary cross-entropy, batch size 16, 10 epochs. 150 Normal + 150 Pneumonia
-            images, one image per patient, split 70/15/15 before augmentation.</p>
-          <p><b>Preprocessing:</b> grayscale, resized to 128&times;128, pixel values scaled to [0, 1].</p>
+          <p><b>Layers:</b> Conv 32 &rarr; Conv 64 &rarr; Conv 128 (each with max pooling) &rarr; Flatten &rarr; Dropout 0.5 &rarr;
+            Dense 128 &rarr; sigmoid. 3.3 M parameters, no pre-trained weights.</p>
+          <p><b>Data:</b> 150 Normal and 150 Pneumonia images, one per patient, split 70/15/15.</p>
+          <p><b>Training:</b> Adam (lr 0.001), binary cross-entropy, batch 16, 10 epochs.</p>
+          <p><b>Input:</b> grayscale, 128&times;128, values from 0 to 1.</p>
         </div>
         <table class="metrics">
-          <caption>Test set results (46 images, Keras)</caption>
+          <caption>Test results (46 images)</caption>
           <tr><td>Accuracy</td><td>0.870</td></tr>
           <tr><td>Precision</td><td>0.815</td></tr>
           <tr><td>Recall</td><td>0.957</td></tr>
@@ -91,12 +90,12 @@
     </section>
 
     <p class="disclaimer">
-      <b>Disclaimer:</b> this application is for academic and research use only. It is NOT a medical diagnostic tool
-      and must not be used to diagnose, treat or guide medical decisions. Please upload only non-identifiable images.
+      <b>Disclaimer:</b> for academic use only. This is not a medical diagnostic tool and must not be used for medical
+      decisions. Please upload only anonymised images.
     </p>
-    <p class="footer">Deep Learning L4 lab assignment, Mustafa Can (UID 53622), VIZJA University, 2026.
-      Code and notebook: <a href="https://github.com/mustafacaan/pneumonia-cnn-classification" target="_blank">GitHub repository</a>.
-      Data: Kaggle Chest X-ray Pneumonia (Kermany et al., 2018).</p>
+    <p class="footer">Mustafa Can (UID 53622), VIZJA University, 2026 &middot;
+      <a href="https://github.com/mustafacaan/pneumonia-cnn-classification" target="_blank">Code on GitHub</a> &middot;
+      Data: Kaggle Chest X-ray Pneumonia (Kermany et al., 2018)</p>
   </main>
   <script src="app.js"></script>
 </body>

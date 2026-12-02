@@ -106,7 +106,7 @@ function resetResult() {
   $("warning").hidden = true;
   $("truth").hidden = true;
   if (!model) $("info").textContent = "Loading model...";
-  else $("info").textContent = currentImage ? "Click Classify Image." : "Upload an image or pick a test sample.";
+  else $("info").textContent = currentImage ? "Click Classify Image." : "Upload an image or click a test image.";
 }
 
 function markSample(sample, p) {
@@ -116,7 +116,7 @@ function markSample(sample, p) {
   if (!mark) { mark = document.createElement("span"); btn.appendChild(mark); }
   mark.className = "mark " + (correct ? "ok" : "bad");
   mark.textContent = correct ? "✓" : "✗";
-  btn.title = `True: ${sample.label}, predicted: ${p >= 0.5 ? "Pneumonia" : "Normal"} (pneumonia probability ${p.toFixed(3)})`;
+  btn.title = `True: ${sample.label}, predicted: ${p >= 0.5 ? "Pneumonia" : "Normal"}`;
   return correct;
 }
 
@@ -131,16 +131,15 @@ function classify() {
   $("p-pneumonia").textContent = (p * 100).toFixed(1) + "%";
   $("bar-normal").style.width = ((1 - p) * 100) + "%";
   $("bar-pneumonia").style.width = (p * 100) + "%";
-  $("info").textContent = "Pneumonia probability (sigmoid output): " + p.toFixed(4) + ", threshold 0.5.";
+  $("info").textContent = "Model output: " + p.toFixed(3) + " (Pneumonia if 0.5 or more)";
   if (currentSample) {
     const correct = markSample(currentSample, p);
-    $("truth").textContent = "True label (test set): " + currentSample.label +
-      (correct ? " – correct" : " – wrong prediction");
+    $("truth").textContent = "True label: " + currentSample.label + (correct ? " (correct)" : " (wrong)");
     $("truth").className = "truth " + (correct ? "ok" : "bad");
     $("truth").hidden = false;
   }
   if (colorful) {
-    $("warning").textContent = "Warning: this image does not look like a chest X-ray, so the prediction is not meaningful.";
+    $("warning").textContent = "This does not look like a chest X-ray, so the result is not reliable.";
     $("warning").hidden = false;
   }
 }
@@ -160,7 +159,7 @@ async function runAll() {
   $("run-all").disabled = true;
   let tp = 0, tn = 0, fp = 0, fn = 0;
   for (let i = 0; i < samples.length; i++) {
-    $("run-all").textContent = `Analysing ${i + 1}/${samples.length}...`;
+    $("run-all").textContent = `Running ${i + 1}/${samples.length}...`;
     const s = samples[i];
     const { p } = predict(await loadImage(s.file));
     markSample(s, p);
@@ -170,14 +169,13 @@ async function runAll() {
   const n = samples.length, f3 = (v) => v.toFixed(3);
   const precision = tp / (tp + fp), recall = tp / (tp + fn);
   $("summary").innerHTML =
-    `<b>Result on all ${n} test images (this web app):</b> ${tp + tn}/${n} correct, accuracy ${f3((tp + tn) / n)},
-     precision ${f3(precision)}, recall ${f3(recall)}, specificity ${f3(tn / (tn + fp))},
-     F1 ${f3(2 * precision * recall / (precision + recall))}.
+    `<b>${tp + tn} of ${n} correct</b> (accuracy ${f3((tp + tn) / n)}). Precision ${f3(precision)},
+     recall ${f3(recall)}, specificity ${f3(tn / (tn + fp))}, F1 ${f3(2 * precision * recall / (precision + recall))}.
      <table><tr><th></th><th>Predicted Normal</th><th>Predicted Pneumonia</th></tr>
      <tr><th>True Normal</th><td>TN ${tn}</td><td>FP ${fp}</td></tr>
      <tr><th>True Pneumonia</th><td>FN ${fn}</td><td>TP ${tp}</td></tr></table>`;
   $("summary").hidden = false;
-  $("run-all").textContent = `Analyse all ${n}`;
+  $("run-all").textContent = `Run on all ${n}`;
   $("run-all").disabled = false;
 }
 
@@ -189,9 +187,9 @@ function buildGallery() {
     btn.title = s.label;
     btn.innerHTML = `<img src="${s.file}" alt="${s.label} test X-ray" loading="lazy">`;
     btn.addEventListener("click", () => {
-      if (!model) { $("info").textContent = "Model is still loading, please wait a moment."; return; }
+      if (!model) { $("info").textContent = "The model is still loading."; return; }
       $("file").value = "";
-      showImage(s.file, s.file.replace("samples/", "") + " (test set)", s);
+      showImage(s.file, s.file.replace("samples/", ""), s);
       // on a narrow screen the result card is under the image, so scroll to it
       if (window.innerWidth <= 760) document.querySelector(".result").scrollIntoView({ behavior: "smooth" });
       else window.scrollTo({ top: 0, behavior: "smooth" });
@@ -216,23 +214,23 @@ $("clear").addEventListener("click", () => {
   $("file").value = "";
   $("filename").textContent = "";
   $("drop").classList.remove("has-image");
-  $("drop").innerHTML = '<span>Click to choose an image<br><small>or drag and drop it here (JPG, JPEG, PNG)</small></span>';
+  $("drop").innerHTML = '<span>Click to choose an image<br><small>or drag it here (JPG, JPEG, PNG)</small></span>';
   document.querySelectorAll(".sample.selected").forEach((b) => b.classList.remove("selected"));
   $("classify").disabled = true;
   resetResult();
 });
 
 fetch("samples.json").then((r) => r.json()).then((list) => { samples = list; buildGallery(); })
-  .catch(() => { $("gallery-normal").textContent = "Could not load the test samples."; });
+  .catch(() => { $("gallery-normal").textContent = "Could not load the test images."; });
 
 loadModel()
   .then(() => {
-    setStatus("ready", "Model ready · runs in your browser");
+    setStatus("ready", "Model ready");
     $("run-all").disabled = false;
     if (currentImage) $("classify").disabled = false;
     resetResult();
   })
   .catch((err) => {
-    setStatus("error", "Model could not be loaded");
+    setStatus("error", "Model not loaded");
     $("info").textContent = "Could not load the model: " + err;
   });

@@ -71,17 +71,15 @@ The test set is very small, so these numbers are only a rough estimate.
 
 **Live app (Hugging Face Spaces):** https://huggingface.co/spaces/canmustafa/pneumonia-cnn-classifier
 
-I first tried to deploy the Gradio app (`app.py`) as a Gradio Space, but Hugging Face refused it with
-`402 Payment Required`: *"Static Spaces are free for everyone, but hosting Gradio and Docker Spaces on free cpu-basic requires a PRO subscription."*
-So the deployed version is a static Space (`web/`): the same CNN is rebuilt in TensorFlow.js and loads the trained Keras
-weights (exported with `export_web_weights.py` to `web/weights.bin`). The model runs in the browser.
-It has the same functions as the Gradio app: upload (JPG/JPEG/PNG), preview, Classify Image, predicted class,
-probabilities for both classes, Clear and the disclaimer. It also shows all 46 test images: you can click one to see
-the prediction next to the true label, or click "Analyse all 46" to run the model on the whole test set.
+I first tried a Gradio Space with `app.py`, but Hugging Face refused it with `402 Payment Required`
+(free Gradio Spaces now need PRO). So the live app is a static Space (`web/`): the same CNN rebuilt in TensorFlow.js,
+with the trained Keras weights exported by `export_web_weights.py`. It runs in the browser.
 
-Check: on the 46 test images the web app gives the same result as Keras (40/46 correct, TP 22, TN 18, FP 5, FN 1).
-The probabilities differ a little (0.017 on average, at most 0.06), because the browser resizes the image a bit
-differently than Pillow, but no prediction changes.
+It has everything the Gradio app has (upload, preview, Classify Image, class and probabilities, Clear, disclaimer)
+and all 46 test images: click one to see the prediction and the true label, or click "Run on all 46".
+
+Check: on the test set the web app gets the same result as Keras (40/46, TP 22, TN 18, FP 5, FN 1). The probabilities
+differ by 0.017 on average because the browser resizes images a bit differently than Pillow, but no prediction changes.
 
 ## Run it
 
