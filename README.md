@@ -13,6 +13,8 @@ pinned: false
 
 Deep Learning L4 lab assignment, 2 Dec 2026. Mustafa Can (UID 53622), VIZJA University.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mustafacaan/pneumonia-cnn-classification/blob/main/pneumonia_cnn.ipynb)
+
 A small CNN, built and trained from scratch (no pre-trained model), that classifies a chest X-ray as **Normal** or **Pneumonia**.
 It is trained on a limited, balanced subset of 300 images and wrapped in a Gradio web app.
 
