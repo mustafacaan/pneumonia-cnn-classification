@@ -8,11 +8,6 @@ body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans
              align-items: center; gap: 12px; flex-wrap: wrap; }
 h1 { margin: 0; font-size: 24px; }
 .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-.status { font-size: 13px; padding: 4px 12px; border: 1px solid var(--dark); border-radius: 999px; white-space: nowrap; }
-.status::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;
-                  border: 1px solid var(--dark); }
-.status.ready::before { background: var(--dark); }
-.status.error { border-style: dashed; }
 main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 28px; }
 h2 { margin: 0 0 14px; font-size: 18px; }
 h3 { margin: 18px 0 8px; font-size: 15px; }
@@ -43,6 +38,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* result */
 .prediction { font-size: 24px; font-weight: 700; padding: 12px 14px; border: 2px solid var(--line); border-radius: 6px; color: var(--muted); }
 .prediction.normal, .prediction.pneumonia { border-color: var(--dark); color: var(--text); }
+.prediction.rejected { border-color: var(--dark); border-style: dashed; color: var(--text); }
 .confidence { margin: 8px 0 4px; color: var(--muted); min-height: 20px; }
 .bar-row { display: grid; grid-template-columns: 90px 1fr 60px; align-items: center; gap: 8px; margin: 10px 0; }
 .bar-row span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
@@ -88,3 +84,11 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .samples-head { flex-direction: column; }
   .preview { height: 240px; }
 }
+
+/* Grad-CAM explanation */
+.preview canvas { max-width: 100%; max-height: 100%; }
+.explain { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.explain h3 { margin: 0 0 6px; }
+.explain p { margin: 0 0 8px; line-height: 1.5; }
+.explain .info { margin: 6px 0 0; font-size: 13px; }
+.toggle { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }

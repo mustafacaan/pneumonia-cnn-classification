@@ -5,13 +5,10 @@ let model = null;
 let currentImage = null;
 let currentSample = null;
 let samples = [];  // all test-set images, listed in samples.json
+let xrayCheck = null;  // limits and average X-ray for the "is this a chest X-ray?" check (xray_check.json)
 
 const $ = (id) => document.getElementById(id);
 
-function setStatus(kind, text) {
-  $("status").className = "status " + kind;
-  $("status").textContent = text;
-}
 
 function buildModel() {
   const m = tf.sequential();
@@ -60,15 +57,154 @@ function preprocess(img) {
     gray[i] = l / 255;
     colorDiff += (Math.abs(r - l) + Math.abs(g - l) + Math.abs(b - l)) / 3;
   }
-  return { x: tf.tensor4d(gray, [1, IMG_SIZE, IMG_SIZE, 1]), colorful: colorDiff / gray.length >= 12 };
+  return { x: tf.tensor4d(gray, [1, IMG_SIZE, IMG_SIZE, 1]), xray: looksLikeXray(gray, colorDiff / gray.length) };
 }
 
-// returns the pneumonia probability (sigmoid output)
-function predict(img) {
-  const { x, colorful } = preprocess(img);
-  const p = model.predict(x).dataSync()[0];
+// The CNN only knows two classes, so it would call any image Normal or Pneumonia.
+// Before classifying I check three simple things, with limits taken from my 300 X-rays:
+// 1) no colour, 2) not many flat areas (screenshots, documents), 3) similar layout to the average training X-ray
+// or a clearly left-right symmetric image (chest X-rays are symmetric, so adult X-rays framed differently still pass).
+function looksLikeXray(gray, colour) {
+  if (!xrayCheck) return true;
+  let flat = 0;
+  for (let y = 0; y < IMG_SIZE; y++)
+    for (let x = 1; x < IMG_SIZE; x++)
+      if (Math.abs(gray[y * IMG_SIZE + x] - gray[y * IMG_SIZE + x - 1]) * 255 < 1) flat++;
+  flat /= IMG_SIZE * (IMG_SIZE - 1);
+  // 32x32 version, standardised, compared with the average training X-ray (Pearson correlation)
+  const S = xrayCheck.size, k = IMG_SIZE / S, small = new Float32Array(S * S);
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      let s = 0;
+      for (let dy = 0; dy < k; dy++) for (let dx = 0; dx < k; dx++) s += gray[(y * k + dy) * IMG_SIZE + x * k + dx];
+      small[y * S + x] = s / (k * k);
+    }
+  const mean = small.reduce((a, b) => a + b, 0) / small.length;
+  const std = Math.sqrt(small.reduce((a, b) => a + (b - mean) ** 2, 0) / small.length) + 1e-6;
+  let sim = 0, sym = 0;
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const v = (small[y * S + x] - mean) / std;
+      sim += v * xrayCheck.template[y * S + x];
+      sym += v * (small[y * S + S - 1 - x] - mean) / std;  // left-right symmetry (adult X-rays are framed differently)
+    }
+  sim /= small.length;
+  sym /= small.length;
+  return colour < xrayCheck.max_colour && flat <= xrayCheck.max_flat &&
+    (sim >= xrayCheck.min_similarity || sym >= xrayCheck.min_symmetry);
+}
+
+// returns the pneumonia probability (sigmoid output); withCam also returns the Grad-CAM map
+function predict(img, withCam = false) {
+  const { x, xray } = preprocess(img);
+  const out = model.predict(x);
+  const p = out.dataSync()[0];
+  const cam = withCam && xray ? gradCam(x, p) : null;
+  out.dispose();
   x.dispose();
-  return { p, colorful };
+  return { p, xray, cam };
+}
+
+// Grad-CAM (Selvaraju et al., 2017) shows which parts of the image pushed the model towards its prediction.
+// I take the output of the last conv layer (28x28x128), compute the gradient of the class score for each of
+// the 128 feature maps, average it to one weight per map and add up the weighted maps.
+const LAST_CONV = 4;  // model.layers[4] is the third Conv2D in buildModel()
+
+function gradCam(x, p) {
+  const camTensor = tf.tidy(() => {
+    const layers = model.layers;
+    let maps = x;
+    for (let i = 0; i <= LAST_CONV; i++) maps = layers[i].apply(maps);
+    const [kernel, bias] = layers[layers.length - 1].getWeights();
+    const score = (m) => {
+      let h = m;
+      for (let i = LAST_CONV + 1; i < layers.length - 1; i++) h = layers[i].apply(h);
+      const logit = h.matMul(kernel).add(bias).sum();  // value before the sigmoid
+      return p >= 0.5 ? logit : logit.neg();  // for Normal the score goes the other way
+    };
+    const grads = tf.grad(score)(maps);
+    const cam = maps.mul(grads.mean([1, 2], true)).sum(-1).relu().squeeze();
+    return cam.div(cam.max().add(1e-8));
+  });
+  const cam = camTensor.arraySync();  // 28x28, values from 0 to 1
+  camTensor.dispose();
+  return cam;
+}
+
+// image with the Grad-CAM map on top, red = more influence
+function drawCam(img, cam) {
+  const scale = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0, w, h);
+  // the map gets an empty 1-cell frame so that it fades out instead of ending with a hard edge
+  const n = cam.length, m = n + 2, small = document.createElement("canvas");
+  small.width = m;
+  small.height = m;
+  const sctx = small.getContext("2d"), data = sctx.createImageData(m, m);
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const i = 4 * ((y + 1) * m + x + 1);
+      data.data[i] = 220; data.data[i + 1] = 30; data.data[i + 2] = 30;
+      data.data[i + 3] = Math.round(255 * 0.65 * Math.max(0, (cam[y][x] - 0.2) / 0.8));
+    }
+  sctx.putImageData(data, 0, 0);
+  // cell i of the map sees input pixels 4i+6.5 to 4i+10.5 (valid convolutions), so the map covers 6.5..118.5 of 128
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(small, (2.5 / IMG_SIZE) * w, (2.5 / IMG_SIZE) * h, (120 / IMG_SIZE) * w, (120 / IMG_SIZE) * h);
+  return canvas;
+}
+
+// short text about where the model looked, from the strongest part of the map
+function describeCam(cam, p) {
+  const n = cam.length;
+  const zone = { right: 0, left: 0, middle: 0, border: 0 };
+  let total = 0, lungY = 0, lungW = 0;
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const v = cam[y][x];
+      if (v < 0.5) continue;
+      total += v;
+      if (x <= 1 || x >= n - 2 || y <= 1 || y >= n - 2) zone.border += v;
+      else if (x >= 10 && x <= 17) zone.middle += v;
+      else {
+        // the patient's right lung is on the left side of the image
+        if (x < 10) zone.right += v; else zone.left += v;
+        lungY += v * y / (n - 1);
+        lungW += v;
+      }
+    }
+  if (!total) return "The map is empty for this image, so there is no clear region to show.";
+  const lungs = zone.right + zone.left;
+  const part = !lungW ? "" : lungY / lungW < 0.4 ? "upper" : lungY / lungW < 0.62 ? "middle" : "lower";
+  const label = p >= 0.5 ? "Pneumonia" : "Normal";
+  if (zone.border >= Math.max(lungs, zone.middle))
+    return `The model looked mostly at the edge of the image, outside the lungs, and this pushed the prediction towards ${label}. ` +
+      "The edge says nothing about the lungs. With only 300 training images the model also learned shortcuts like this, " +
+      "so take this result with care.";
+  let where;
+  if (zone.middle > lungs) where = "the middle of the chest, around the heart and spine";
+  else if (Math.min(zone.right, zone.left) >= 0.35 * lungs) where = `both lungs, especially their ${part} parts`;
+  else if (zone.right > zone.left) where = `the ${part} part of the right lung (left side of the image)`;
+  else where = `the ${part} part of the left lung (right side of the image)`;
+  let text = `The model looked mostly at ${where}. These areas pushed the prediction towards ${label}. `;
+  text += p >= 0.5
+    ? "In pneumonia, parts of the lungs usually look cloudy and white instead of dark."
+    : "In a normal X-ray the lungs look dark and clear, without cloudy white patches.";
+  if (zone.border >= 0.3 * total) text += " Some attention is also on the edge of the image, which is a shortcut and not a sign of illness.";
+  return text;
+}
+
+let camCanvas = null;  // current image with the heat map, shown when the checkbox is on
+
+function showPreview() {
+  const el = camCanvas && $("show-cam").checked ? camCanvas : currentImage;
+  if (!el || $("drop").firstChild === el) return;
+  $("drop").innerHTML = "";
+  $("drop").appendChild(el);
 }
 
 function loadImage(src) {
@@ -85,6 +221,7 @@ async function showImage(src, name, sample) {
   const img = await loadImage(src);
   currentImage = img;
   currentSample = sample || null;
+  camCanvas = null;
   $("drop").innerHTML = "";
   $("drop").appendChild(img);
   $("drop").classList.add("has-image");
@@ -105,6 +242,12 @@ function resetResult() {
   $("bar-pneumonia").style.width = "0";
   $("warning").hidden = true;
   $("truth").hidden = true;
+  $("bars").hidden = false;
+  $("confidence").hidden = false;
+  $("info").hidden = false;
+  $("explain").hidden = true;
+  camCanvas = null;
+  showPreview();
   if (!model) $("info").textContent = "Loading model...";
   else $("info").textContent = currentImage ? "Click Classify Image." : "Upload an image or click a test image.";
 }
@@ -122,7 +265,20 @@ function markSample(sample, p) {
 
 function classify() {
   if (!currentImage || !model) return;
-  const { p, colorful } = predict(currentImage);
+  const { p, xray, cam } = predict(currentImage, true);
+  if (!xray) {
+    resetResult();
+    $("prediction").textContent = "Not a chest X-ray";
+    $("prediction").className = "prediction rejected";
+    // no class probabilities for an image the model was not made for
+    $("bars").hidden = true;
+    $("confidence").hidden = true;
+    $("info").hidden = true;
+    $("warning").textContent = "This image does not look like a chest X-ray, so the model does not classify it. " +
+      "Please upload a frontal chest X-ray.";
+    $("warning").hidden = false;
+    return;
+  }
   const label = p >= 0.5 ? "Pneumonia" : "Normal";
   $("prediction").textContent = "Prediction: " + label;
   $("prediction").className = "prediction " + label.toLowerCase();
@@ -132,15 +288,15 @@ function classify() {
   $("bar-normal").style.width = ((1 - p) * 100) + "%";
   $("bar-pneumonia").style.width = (p * 100) + "%";
   $("info").textContent = "Model output: " + p.toFixed(3) + " (Pneumonia if 0.5 or more)";
+  camCanvas = drawCam(currentImage, cam);
+  showPreview();
+  $("explain-text").textContent = describeCam(cam, p);
+  $("explain").hidden = false;
   if (currentSample) {
     const correct = markSample(currentSample, p);
     $("truth").textContent = "True label: " + currentSample.label + (correct ? " (correct)" : " (wrong)");
     $("truth").className = "truth " + (correct ? "ok" : "bad");
     $("truth").hidden = false;
-  }
-  if (colorful) {
-    $("warning").textContent = "This does not look like a chest X-ray, so the result is not reliable.";
-    $("warning").hidden = false;
   }
 }
 
@@ -206,11 +362,13 @@ const drop = $("drop");
 drop.addEventListener("drop", (e) => { e.preventDefault(); openFile(e.dataTransfer.files[0]); });
 
 $("classify").addEventListener("click", classify);
+$("show-cam").addEventListener("change", showPreview);
 $("run-all").addEventListener("click", runAll);
 
 $("clear").addEventListener("click", () => {
   currentImage = null;
   currentSample = null;
+  camCanvas = null;
   $("file").value = "";
   $("filename").textContent = "";
   $("drop").classList.remove("has-image");
@@ -223,14 +381,12 @@ $("clear").addEventListener("click", () => {
 fetch("samples.json").then((r) => r.json()).then((list) => { samples = list; buildGallery(); })
   .catch(() => { $("gallery-normal").textContent = "Could not load the test images."; });
 
-loadModel()
+Promise.all([loadModel(), fetch("xray_check.json?v=7").then((r) => r.json()).then((c) => { xrayCheck = c; })])
   .then(() => {
-    setStatus("ready", "Model ready");
     $("run-all").disabled = false;
     if (currentImage) $("classify").disabled = false;
     resetResult();
   })
   .catch((err) => {
-    setStatus("error", "Model not loaded");
     $("info").textContent = "Could not load the model: " + err;
   });

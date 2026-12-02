@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pneumonia Classification (Customized CNN)</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23111'/><text x='50' y='68' font-size='52' font-family='Arial' font-weight='bold' fill='%23fff' text-anchor='middle'>X</text></svg>">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=8">
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
 </head>
 <body>
@@ -15,7 +15,6 @@
         <h1>Pneumonia Classification from Chest X-rays</h1>
         <p class="subtitle">Deep Learning L4 lab assignment</p>
       </div>
-      <span id="status" class="status loading">Loading model...</span>
     </div>
   </header>
 
@@ -44,11 +43,20 @@
         <h2>Result</h2>
         <div id="prediction" class="prediction empty">Prediction: -</div>
         <p id="confidence" class="confidence"></p>
+        <div id="bars">
         <div class="bar-row"><span>Normal</span><div class="bar"><div id="bar-normal"></div></div><span id="p-normal">-</span></div>
         <div class="bar-row"><span>Pneumonia</span><div class="bar"><div id="bar-pneumonia"></div></div><span id="p-pneumonia">-</span></div>
+        </div>
         <p id="truth" class="truth" hidden></p>
         <p id="info" class="info">Loading model...</p>
         <p id="warning" class="warning" hidden></p>
+        <div id="explain" class="explain" hidden>
+          <h3>Why this prediction?</h3>
+          <p id="explain-text"></p>
+          <label class="toggle"><input type="checkbox" id="show-cam" checked> Show the heat map on the image</label>
+          <p class="info">Red areas had the most influence on the prediction (Grad-CAM). The map shows where the model
+            looked, it is not a medical finding.</p>
+        </div>
       </section>
     </div>
 
@@ -77,6 +85,8 @@
           <p><b>Data:</b> 150 Normal and 150 Pneumonia images, one per patient, split 70/15/15.</p>
           <p><b>Training:</b> Adam (lr 0.001), binary cross-entropy, batch 16, 10 epochs.</p>
           <p><b>Input:</b> grayscale, 128&times;128, values from 0 to 1.</p>
+          <p><b>Explanation:</b> Grad-CAM on the last conv layer (28&times;28 map) shows which areas pushed the model
+            towards its answer.</p>
         </div>
         <table class="metrics">
           <caption>Test results (46 images)</caption>
@@ -97,6 +107,6 @@
       <a href="https://github.com/mustafacaan/pneumonia-cnn-classification" target="_blank">Code on GitHub</a> &middot;
       Data: Kaggle Chest X-ray Pneumonia (Kermany et al., 2018)</p>
   </main>
-  <script src="app.js"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
