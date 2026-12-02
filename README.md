@@ -76,10 +76,12 @@ I first tried to deploy the Gradio app (`app.py`) as a Gradio Space, but Hugging
 So the deployed version is a static Space (`web/`): the same CNN is rebuilt in TensorFlow.js and loads the trained Keras
 weights (exported with `export_web_weights.py` to `web/weights.bin`). The model runs in the browser.
 It has the same functions as the Gradio app: upload (JPG/JPEG/PNG), preview, Classify Image, predicted class,
-probabilities for both classes, Clear and the disclaimer, plus two test images to try.
+probabilities for both classes, Clear and the disclaimer. It also shows all 46 test images: you can click one to see
+the prediction next to the true label, or click "Analyse all 46" to run the model on the whole test set.
 
-Small check on two test images: Keras gives a pneumonia probability of 0.277 and 0.727, the web app gives 0.285 and 0.749.
-The class is the same; the small difference comes from the browser resizing the image a bit differently than Pillow.
+Check: on the 46 test images the web app gives the same result as Keras (40/46 correct, TP 22, TN 18, FP 5, FN 1).
+The probabilities differ a little (0.017 on average, at most 0.06), because the browser resizes the image a bit
+differently than Pillow, but no prediction changes.
 
 ## Run it
 

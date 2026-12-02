@@ -1,0 +1,186 @@
+[
+ {
+  "file": "samples/IM-0033-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/IM-0101-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/IM-0110-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/IM-0133-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/IM-0209-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/IM-0275-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/IM-0315-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/IM-0439-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/IM-0488-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/IM-0489-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/IM-0555-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/IM-0625-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/NORMAL2-IM-0496-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/NORMAL2-IM-0535-0001-0002.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/NORMAL2-IM-0660-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/NORMAL2-IM-0829-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/NORMAL2-IM-0877-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/NORMAL2-IM-0994-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/NORMAL2-IM-1100-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/NORMAL2-IM-1184-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/NORMAL2-IM-1188-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/NORMAL2-IM-1343-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/NORMAL2-IM-1347-0001.jpeg",
+  "label": "Normal"
+ },
+ {
+  "file": "samples/person1044_virus_1740.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person105_virus_193.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person106_virus_194.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1090_virus_1809.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1182_virus_2017.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1240_bacteria_3196.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1249_bacteria_3205.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1366_virus_2349.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1400_bacteria_3553.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1480_virus_2566.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1577_virus_2735.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1637_bacteria_4339.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1646_bacteria_4368.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1660_virus_2869.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1912_bacteria_4817.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person1932_bacteria_4843.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person467_bacteria_1988.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person736_bacteria_2639.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person786_bacteria_2690.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person850_bacteria_2771.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person863_bacteria_2785.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person934_bacteria_2859.jpeg",
+  "label": "Pneumonia"
+ },
+ {
+  "file": "samples/person997_bacteria_2926.jpeg",
+  "label": "Pneumonia"
+ }
+]
