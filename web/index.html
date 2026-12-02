@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pneumonia Classification (Customized CNN)</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Pneumonia Classification from Chest X-rays</h1>
+    <p class="intro">
+      A customized CNN (3 convolution blocks, trained from scratch on a limited subset of 300 images from the Kaggle
+      Chest X-ray Pneumonia dataset) classifies a chest X-ray as <b>Normal</b> or <b>Pneumonia</b>.
+      Upload a JPG, JPEG or PNG image and click <b>Classify Image</b>. The model runs in your browser with TensorFlow.js.
+    </p>
+
+    <div class="grid">
+      <section class="card">
+        <div id="preview" class="preview"><span>No image selected</span></div>
+        <input type="file" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+        <div class="buttons">
+          <button id="classify" class="primary" disabled>Classify Image</button>
+          <button id="clear">Clear</button>
+        </div>
+        <p class="examples">Or try a test image (not used in training):
+          <a href="#" data-src="examples/normal_IM-0033-0001.jpeg">Normal example</a> |
+          <a href="#" data-src="examples/pneumonia_person1044_virus_1740.jpeg">Pneumonia example</a>
+        </p>
+      </section>
+
+      <section class="card">
+        <h2 id="prediction">Prediction: -</h2>
+        <div class="bar-row"><span>Normal</span><div class="bar"><div id="bar-normal"></div></div><span id="p-normal">-</span></div>
+        <div class="bar-row"><span>Pneumonia</span><div class="bar"><div id="bar-pneumonia"></div></div><span id="p-pneumonia">-</span></div>
+        <p id="info" class="info">Loading model...</p>
+        <p id="warning" class="warning" hidden></p>
+      </section>
+    </div>
+
+    <p class="disclaimer">
+      <b>Disclaimer:</b> this application is for academic and research use only. It is NOT a medical diagnostic tool
+      and must not be used to diagnose, treat or guide medical decisions. Please upload only non-identifiable images.
+    </p>
+    <p class="footer">Deep Learning L4 lab assignment, Mustafa Can (UID 53622), VIZJA University, 2026.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

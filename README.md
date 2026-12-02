@@ -26,7 +26,9 @@ It is trained on a limited, balanced subset of 300 images and wrapped in a Gradi
 | `prepare_subset.py` | builds the 300-image subset from the Kaggle dataset |
 | `data_subset/` | the subset (images + `subset.csv` with patient, label and split) |
 | `pneumonia_cnn.keras` | trained model |
-| `app.py` | Gradio app (upload, preview, Classify Image, probabilities, Clear, disclaimer) |
+| `app.py` | Gradio app (upload, preview, Classify Image, probabilities, Clear, disclaimer), runs locally |
+| `web/` | the deployed static web app (TensorFlow.js) |
+| `export_web_weights.py` | exports the Keras weights for the web app |
 | `requirements.txt` | packages for the app |
 | `training_curves.png`, `confusion_matrix.png` | result plots |
 
@@ -62,6 +64,20 @@ Adam (lr 0.001), binary cross-entropy, batch size 16, 10 epochs, weights from th
 | Inference time | 16.6 ms per image (CPU, average of 50 runs) |
 
 The test set is very small, so these numbers are only a rough estimate.
+
+## Deployment
+
+**Live app (Hugging Face Spaces):** https://huggingface.co/spaces/canmustafa/pneumonia-cnn-classifier
+
+I first tried to deploy the Gradio app (`app.py`) as a Gradio Space, but Hugging Face refused it with
+`402 Payment Required`: *"Static Spaces are free for everyone, but hosting Gradio and Docker Spaces on free cpu-basic requires a PRO subscription."*
+So the deployed version is a static Space (`web/`): the same CNN is rebuilt in TensorFlow.js and loads the trained Keras
+weights (exported with `export_web_weights.py` to `web/weights.bin`). The model runs in the browser.
+It has the same functions as the Gradio app: upload (JPG/JPEG/PNG), preview, Classify Image, predicted class,
+probabilities for both classes, Clear and the disclaimer, plus two test images to try.
+
+Small check on two test images: Keras gives a pneumonia probability of 0.277 and 0.727, the web app gives 0.285 and 0.749.
+The class is the same; the small difference comes from the browser resizing the image a bit differently than Pillow.
 
 ## Run it
 
